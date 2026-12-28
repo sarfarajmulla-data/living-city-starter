@@ -128,20 +128,36 @@ living-city-starter/
 
 ## 🖼️ Screenshots
 
-Start both the backend and frontend (see Setup above), then open the dashboard
-at **http://localhost:5173** and capture:
+The dashboard running against the live backend. Start both the backend and
+frontend (see Setup above), then open the dashboard at **http://localhost:5173**.
 
-1. **Dashboard overview** — the full dashboard with summary cards, the history
-   chart, the four district cards, and the event log.
-2. **District action** — click a district action button (e.g. *Add Bus*) and
-   capture the success feedback and the district highlight.
-3. **Connection-lost state** — stop the backend (`Ctrl+C` in the server
-   terminal) while the app is running, and capture the red connection-lost
-   banner with the last known data still visible. Restart the server to confirm
-   the banner clears automatically.
+### Dashboard overview
 
-> Tip: on macOS use `Cmd+Shift+4`; on Windows/Linux use the Snipping Tool or
-> `Alt+PrintScreen`. Paste the images into this section before submitting.
+The full dashboard: city-wide summary cards, the history chart, the four
+district cards with metrics and action buttons, and the event log.
+
+![Dashboard overview](client/screenshots/dashboard-overview.png)
+
+### District action
+
+Clicking **Add Bus** on a district sends a `POST` action to the backend. The
+district briefly highlights (flash) and refreshes its data with the new values.
+
+![District action](client/screenshots/district-action.png)
+
+### Connection-lost state
+
+When the backend is stopped, a red **Connection lost** banner appears while the
+last known city data stays visible on screen. Restarting the server clears the
+banner automatically (the app keeps retrying in the background).
+
+![Connection lost](client/screenshots/connection-lost.png)
+
+### Mobile layout
+
+The dashboard is responsive and stacks for smaller screens.
+
+![Mobile layout](client/screenshots/dashboard-mobile.png)
 
 ---
 
