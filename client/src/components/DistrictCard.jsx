@@ -84,9 +84,9 @@ export default function DistrictCard({ district, onAction, wired = true, busyAct
       </div>
 
       <div className="district-card__metrics">
-        <Metric label="Traffic" value={traffic} />
-        <Metric label="Power" value={power} />
-        <Metric label="Pollution" value={pollution} />
+        <Metric label="Traffic" value={traffic} icon="🚦" />
+        <Metric label="Power" value={power} icon="⚡" />
+        <Metric label="Pollution" value={pollution} icon="🍃" />
       </div>
 
       <div className="district-card__actions">

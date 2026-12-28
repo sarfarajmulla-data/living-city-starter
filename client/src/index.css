@@ -272,6 +272,28 @@ button {
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.summary__card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+/* A subtle accent glow strip at the top of each summary card */
+.summary__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #6366f1);
+  opacity: 0.6;
+}
+
+.summary__card--happiness::before {
+  background: linear-gradient(90deg, var(--accent), #818cf8);
+  opacity: 1;
 }
 
 .summary__label {
@@ -282,10 +304,17 @@ button {
   color: var(--text-faint);
 }
 
+.summary__value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
 .summary__value {
   font-size: 34px;
   font-weight: 800;
-  margin-top: var(--space-2);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -301,20 +330,50 @@ button {
   color: var(--accent);
 }
 
+/* Level status pill — text + colour, never colour-only (accessibility) */
+.summary__status {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.summary__status--low {
+  color: var(--level-low);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.summary__status--medium {
+  color: var(--level-medium);
+  background: rgba(234, 179, 8, 0.12);
+  border-color: rgba(234, 179, 8, 0.35);
+}
+
+.summary__status--high {
+  color: var(--level-high);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
 .summary__bar {
   height: 6px;
   border-radius: 999px;
   background: var(--bg-inset);
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
   overflow: hidden;
 }
 
-.summary__bar > span {
+.summary__bar-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), #6366f1);
-  transition: width var(--duration-base) var(--ease);
+  transition: width var(--duration-base) var(--ease),
+    background-color var(--duration-base) var(--ease);
 }
 
 /* ---- District grid ------------------------------------------------------ */
@@ -348,9 +407,21 @@ button {
 .district-card.is-power-off {
   background: var(--bg-inset);
   border-style: dashed;
-  border-color: rgba(100, 116, 139, 0.4);
-  filter: saturate(0.6);
-  opacity: 0.85;
+  border-color: rgba(100, 116, 139, 0.5);
+  filter: saturate(0.5);
+  opacity: 0.8;
+  /* A clear "off" tint so powered-off districts read instantly */
+  background-image: linear-gradient(
+    180deg,
+    rgba(100, 116, 139, 0.06),
+    rgba(100, 116, 139, 0.02)
+  );
+}
+
+.district-card.is-power-off:hover {
+  border-color: rgba(100, 116, 139, 0.7);
+  transform: none; /* no lift on a disabled-looking card */
+  box-shadow: var(--shadow-sm);
 }
 
 .district-card.is-flash {
@@ -410,15 +481,16 @@ button {
 }
 
 .badge--event {
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.5);
   color: #fcd34d;
   animation: pulse 1.8s var(--ease) infinite;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.1);
 }
 
 .badge--off {
-  background: rgba(100, 116, 139, 0.16);
-  border-color: rgba(100, 116, 139, 0.4);
+  background: rgba(100, 116, 139, 0.18);
+  border-color: rgba(100, 116, 139, 0.5);
   color: var(--text-muted);
 }
 
@@ -440,12 +512,34 @@ button {
   font-weight: 600;
   color: var(--text-muted);
   text-transform: capitalize;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.metric__icon {
+  font-size: 12px;
+  line-height: 1;
+  filter: grayscale(0.2);
 }
 
 .metric__value {
   font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  transition: color var(--duration-base) var(--ease);
+}
+
+/* Level-colour the numeric value so the number itself reflects the status */
+.metric__value--low {
+  color: var(--level-low);
+}
+.metric__value--medium {
+  color: var(--level-medium);
+}
+.metric__value--high {
+  color: var(--level-high);
 }
 
 .metric__track {
