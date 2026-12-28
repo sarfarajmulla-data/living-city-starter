@@ -240,6 +240,32 @@ A custom hook that returns a `now` timestamp updated every second via
 `now - activeEvent.startedAt` so the "active for Xm Ys" badge ticks live without
 waiting for a city poll. The interval cleans itself up on unmount.
 
+### `HistoryChart.jsx` — a dependency-free SVG line chart (bonus)
+
+The bonus history chart uses `GET /api/city/history`, which returns an array of
+`{ timestamp, avgTraffic, avgPower, avgPollution, happiness }` (oldest first).
+`App` polls it on a slower cadence (5s) and passes the array down to
+`HistoryChart` as a prop.
+
+**Why SVG instead of a chart library (Chart.js / Recharts)?**
+- **Zero dependencies** — the assignment allows chart libraries, but the chart
+  is simple (one line + area + axes), so hand-drawn SVG keeps the footprint
+  minimal and the code fully understandable.
+- **Full control** — we control every coordinate, colour and label, which makes
+  it easy to explain in an interview.
+
+**How it works:** the chart maps each data point to SVG coordinates using two
+scale functions — `xFor(i)` maps the point's index to an x position, and
+`yFor(v)` maps a 0–100 value to a y position (inverted, so 0 is at the bottom).
+The points are joined into a `M … L … L …` path for the line, and the same path
+is closed down to the bottom axis for the filled area (using an SVG gradient).
+A metric selector (`useState`) lets the user switch between Happiness, Pollution,
+Traffic and Power — that's local *view* state, not data state.
+
+**Key idea:** the chart is presentational. It receives `data` and renders it.
+Only `App` owns the fetching. This is the same container/presentational split
+used everywhere else.
+
 ## 8. Implementation decisions & alternatives
 
 | Decision | Alternative considered | Why we chose this |
@@ -249,6 +275,8 @@ waiting for a city poll. The interval cleans itself up on unmount.
 | Central `api.js` | Inline `fetch` in components | Single source for networking; components stay pure. |
 | Central `levels.js` | Hard-code colours in CSS/JSX | Rule changes in one place; no inconsistency. |
 | `allowedHosts` as an array (`["localhost", ".e2b.app"]`) | `allowedHosts: true` (accept all hosts) | `true` accepts every Host header. Vite 5.4 only accepts `true`, a string, an array of strings, or undefined — **not** a function. A leading-dot array entry acts as a suffix wildcard, so `".e2b.app"` matches any `*.e2b.app` preview host. This allows loopback + the sandboxed preview while rejecting arbitrary hosts. Dev-server only; no effect on the production build. |
+| SVG line chart (hand-drawn) | Chart.js / Recharts library | The chart is simple enough that hand-drawn SVG adds **zero dependencies**, keeps the bundle small, and is fully controllable/explainable. A library would be justified if the chart grew complex (multiple series, interactions, tooltips). |
+| History polled at 5s (slower than city's 2s) | Poll history at 2s | History is a trend view, not real-time critical. A slower cadence reduces requests while still showing a live-updating trend. |
 
 ## 9. Errors encountered & solutions
 
@@ -330,6 +358,19 @@ A: The backend rejects `plant_trees` with a 400 error when `powerOn` is false
 (`"No power in <District>"`). Disabling the button up front gives the user a
 clear visual cue and avoids a pointless request — but even if a request were
 sent, the server's error message would be shown via the error handling path.
+
+**Q: Why did you build the history chart with SVG instead of a chart library?**
+A: The chart is simple — one line, an area fill, and axes. Hand-drawn SVG adds
+zero dependencies, keeps the bundle small, and gives full control over every
+coordinate and colour, which makes it easy to understand and explain. A library
+like Chart.js or Recharts would be justified if the chart needed multiple series,
+interactive tooltips, or complex animations.
+
+**Q: How does the history chart scale values to screen positions?**
+A: Two scale functions: `xFor(i)` maps the data point's index to an x position
+across the plot width, and `yFor(v)` maps a 0–100 value to a y position
+(inverted, so 0 is at the bottom). Each point becomes an `(x, y)` pair, joined
+into an SVG path for the line and closed down to the axis for the area fill.
 
 ## 12. AI contributions & areas requiring independent understanding
 

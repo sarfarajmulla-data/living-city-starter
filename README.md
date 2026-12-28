@@ -106,20 +106,42 @@ living-city-starter/
     ├── vite.config.js
     └── src/
         ├── main.jsx        # React entry
-        ├── App.jsx         # root container / layout
-        ├── index.css       # design system
+        ├── App.jsx         # root container / layout (state, polling, actions)
         ├── api.js          # all backend calls
-        ├── utils/levels.js # 0-39 / 40-69 / 70-100 colour rule
-        ├── data/placeholder.js  # ⚠️ temporary Phase 1 sample data
-        └── components/     # reusable UI components
+        ├── hooks/
+        │   └── useNow.js   # ticks every second (live event durations)
+        ├── utils/
+        │   └── levels.js   # 0-39 / 40-69 / 70-100 colour rule
+        └── components/
+            ├── Header.jsx          # brand bar + connection status
+            ├── ConnectionBanner.jsx # connection-lost banner
+            ├── SummaryPanel.jsx    # city-wide stats (avgs + happiness)
+            ├── HistoryChart.jsx    # SVG trend chart (bonus)
+            ├── DistrictGrid.jsx    # 2×2 grid of district cards
+            ├── DistrictCard.jsx    # one district: badges, metrics, actions
+            ├── Metric.jsx          # one colour-coded bar
+            └── EventLog.jsx        # event list, newest first
+    └── index.css        # design system
 ```
 
 ---
 
 ## 🖼️ Screenshots
 
-> Add screenshots here once the live UI is wired (Phase 2). The Phase 1 layout
-> preview can be captured from the running dev server at `http://localhost:5173`.
+Start both the backend and frontend (see Setup above), then open the dashboard
+at **http://localhost:5173** and capture:
+
+1. **Dashboard overview** — the full dashboard with summary cards, the history
+   chart, the four district cards, and the event log.
+2. **District action** — click a district action button (e.g. *Add Bus*) and
+   capture the success feedback and the district highlight.
+3. **Connection-lost state** — stop the backend (`Ctrl+C` in the server
+   terminal) while the app is running, and capture the red connection-lost
+   banner with the last known data still visible. Restart the server to confirm
+   the banner clears automatically.
+
+> Tip: on macOS use `Cmd+Shift+4`; on Windows/Linux use the Snipping Tool or
+> `Alt+PrintScreen`. Paste the images into this section before submitting.
 
 ---
 

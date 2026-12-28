@@ -18,10 +18,12 @@ the documentation. You are the reviewer and decision-maker.
 |---|---|---|
 | Project scaffold | `package.json`, `vite.config.js`, `index.html`, `main.jsx` | Review & run |
 | Design system | `src/index.css` (all tokens, styles) | Review the visual result |
-| Components | `Header`, `ConnectionBanner`, `SummaryPanel`, `DistrictGrid`, `DistrictCard`, `Metric`, `EventLog` | Understand each component's responsibility |
+| Components | `Header`, `ConnectionBanner`, `SummaryPanel`, `DistrictGrid`, `DistrictCard`, `Metric`, `EventLog`, `HistoryChart` | Understand each component's responsibility |
+| Hook | `src/hooks/useNow.js` (live duration ticking) | Understand custom hooks |
 | API client | `src/api.js` (fetch wrappers) | Learn the client-server flow |
 | Utilities | `src/utils/levels.js` (colour rule) | Verify the 0–39 / 40–69 / 70–100 logic |
-| Placeholder data | `src/data/placeholder.js` (layout-only sample) | Know it is NOT live data |
+| Live wiring (Milestone 2) | `App.jsx` state, 2s polling, actions, connection handling, event sync | Trace the data flow and error recovery |
+| Bonus chart (Milestone 3) | `HistoryChart.jsx` (hand-drawn SVG line chart) | Understand SVG coordinate scaling |
 | Documentation | `LEARNING_GUIDE.md`, `README.md`, this file | Read, question, personalise |
 
 ## What AI did NOT do
@@ -29,8 +31,12 @@ the documentation. You are the reviewer and decision-maker.
 - AI did **not** modify anything in `server/` (the provided backend is untouched).
 - AI did **not** invent API behaviour — all endpoints and response shapes are taken
   directly from the provided `server/index.js` and the assignment README.
-- AI did **not** wire live data in Phase 1 — the UI uses clearly-marked
-  placeholder data; real API integration is the next milestone.
+- AI did **not** use fake data for application functionality — all displayed data
+  comes from the live backend. The Phase 1 placeholder file was removed once real
+  data was wired.
+- AI did **not** capture browser screenshots — the sandbox could not download a
+  headless browser (Playwright CDN unreachable). Capture them yourself using the
+  instructions in the README's Screenshots section.
 
 ## Areas requiring your independent understanding (interview-critical)
 
