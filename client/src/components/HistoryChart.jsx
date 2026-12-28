@@ -12,22 +12,30 @@
 //   - Zero extra dependencies, keeping the footprint minimal.
 //   - The chart is simple (one line + area + axes), so hand-drawn SVG is
 //     clear, fully controllable, and easy to understand/interview.
+//
+// NOTE on SVG text colour: SVG text defaults to BLACK fill if no fill is
+// applied. We set `fill` explicitly on every <text> element (and via CSS) so
+// the labels are always clearly visible against the dark card.
 
 import { useState } from "react";
 
 // The four metrics the server records in history, with a display colour that
 // matches their meaning (happiness = accent, pollution = red, etc.).
 const METRICS = [
-  { id: "happiness", label: "Happiness", color: "var(--accent)" },
-  { id: "avgPollution", label: "Pollution", color: "var(--level-high)" },
-  { id: "avgTraffic", label: "Traffic", color: "var(--level-medium)" },
-  { id: "avgPower", label: "Power", color: "var(--level-low)" },
+  { id: "happiness", label: "Happiness", color: "#22d3ee" },
+  { id: "avgPollution", label: "Pollution", color: "#ef4444" },
+  { id: "avgTraffic", label: "Traffic", color: "#eab308" },
+  { id: "avgPower", label: "Power", color: "#22c55e" },
 ];
 
 // Chart geometry (SVG viewBox units). The SVG scales to its container width.
 const VB_W = 600;
 const VB_H = 200;
-const PAD = { top: 18, right: 18, bottom: 30, left: 38 };
+const PAD = { top: 20, right: 18, bottom: 32, left: 40 };
+
+// Explicit, bright fill colours for SVG text so they never default to black.
+const AXIS_FILL = "#9fb0c9"; // var(--text-muted) — clearly visible on dark
+const GRID_STROKE = "rgba(120, 160, 220, 0.16)";
 
 function formatTime(ts) {
   if (!ts) return "";
@@ -60,6 +68,8 @@ export default function HistoryChart({ data }) {
     : "";
 
   const latestValue = n ? values[n - 1] : 0;
+  const minValue = n ? Math.min(...values) : 0;
+  const maxValue = n ? Math.max(...values) : 0;
   const latestX = n ? xFor(n - 1) : 0;
   const latestY = n ? yFor(latestValue) : 0;
 
@@ -73,7 +83,11 @@ export default function HistoryChart({ data }) {
               key={m.id}
               type="button"
               className={`chart__toggle ${metric === m.id ? "is-active" : ""}`}
-              style={metric === m.id ? { borderColor: m.color, color: m.color } : {}}
+              style={
+                metric === m.id
+                  ? { borderColor: m.color, color: m.color, background: `${m.color}1a` }
+                  : {}
+              }
               onClick={() => setMetric(m.id)}
               aria-pressed={metric === m.id}
             >
@@ -113,13 +127,17 @@ export default function HistoryChart({ data }) {
                       y1={y}
                       x2={VB_W - PAD.right}
                       y2={y}
-                      className="chart__grid"
+                      stroke={GRID_STROKE}
+                      strokeWidth="1"
+                      vectorEffect="non-scaling-stroke"
                     />
                     <text
                       x={PAD.left - 8}
                       y={y + 4}
                       textAnchor="end"
-                      className="chart__axis-label"
+                      fill={AXIS_FILL}
+                      fontSize="11"
+                      fontFamily="var(--font-mono), monospace"
                     >
                       {v}
                     </text>
@@ -135,22 +153,37 @@ export default function HistoryChart({ data }) {
                 d={linePath}
                 fill="none"
                 stroke={active.color}
-                strokeWidth="2"
+                strokeWidth="2.5"
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
               />
 
-              {/* Latest point marker */}
-              {n > 0 && (
+              {/* Data point markers */}
+              {values.map((v, i) => (
                 <circle
-                  cx={latestX}
-                  cy={latestY}
-                  r="4"
+                  key={i}
+                  cx={xFor(i)}
+                  cy={yFor(v)}
+                  r={i === n - 1 ? 4 : 2.5}
                   fill={active.color}
                   stroke="var(--bg-elevated)"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                 />
+              ))}
+
+              {/* Latest value label above the last point */}
+              {n > 0 && (
+                <text
+                  x={latestX}
+                  y={latestY - 10}
+                  textAnchor="middle"
+                  fill={active.color}
+                  fontSize="12"
+                  fontWeight="700"
+                >
+                  {latestValue}
+                </text>
               )}
 
               {/* X-axis: first and last timestamps */}
@@ -158,17 +191,21 @@ export default function HistoryChart({ data }) {
                 <>
                   <text
                     x={xFor(0)}
-                    y={VB_H - 8}
+                    y={VB_H - 10}
                     textAnchor="start"
-                    className="chart__axis-label"
+                    fill={AXIS_FILL}
+                    fontSize="10"
+                    fontFamily="var(--font-mono), monospace"
                   >
                     {formatTime(data[0].timestamp)}
                   </text>
                   <text
                     x={xFor(n - 1)}
-                    y={VB_H - 8}
+                    y={VB_H - 10}
                     textAnchor="end"
-                    className="chart__axis-label"
+                    fill={AXIS_FILL}
+                    fontSize="10"
+                    fontFamily="var(--font-mono), monospace"
                   >
                     {formatTime(data[n - 1].timestamp)}
                   </text>
@@ -176,12 +213,22 @@ export default function HistoryChart({ data }) {
               )}
             </svg>
 
-            {/* Current value readout */}
-            <div className="chart__value">
-              <span className="chart__value-num" style={{ color: active.color }}>
-                {latestValue}
-              </span>
-              <span className="chart__value-label">{active.label} · now</span>
+            {/* Summary strip: latest / min / max */}
+            <div className="chart__stats">
+              <div className="chart__stat">
+                <span className="chart__stat-label">Now</span>
+                <span className="chart__stat-value" style={{ color: active.color }}>
+                  {latestValue}
+                </span>
+              </div>
+              <div className="chart__stat">
+                <span className="chart__stat-label">Low</span>
+                <span className="chart__stat-value chart__stat-value--muted">{minValue}</span>
+              </div>
+              <div className="chart__stat">
+                <span className="chart__stat-label">High</span>
+                <span className="chart__stat-value chart__stat-value--muted">{maxValue}</span>
+              </div>
             </div>
           </>
         )}
