@@ -1,40 +1,154 @@
-# The Living City - Frontend Recruitment Task
+# The Living City 🏙️
 
-Build a dashboard to monitor and manage a simulated city. The server in this repo runs the simulation. Your job is to display it and let the user manage it.
+A real-time **smart-city operations dashboard** for the CodeChef-VIT Core Committee
+Recruitment 2027 (Frontend Domain). It monitors and manages a simulated city:
+four districts with live traffic, power and pollution levels, city-wide
+statistics, active-event alerts, an event log, and the ability to take corrective
+actions on each district.
+
+The backend is a provided Node.js simulation server (in `server/`, **not
+modified**). This repository contains the **React + Vite frontend** in `client/`.
 
 ---
 
-## Setup
+## ✨ Features
 
-1. Click **"Use this template"** on GitHub to create your own copy of this repository, then clone it.
-2. Start the API server (requires [Node.js](https://nodejs.org) 18 or newer):
-   ```bash
-   cd server
-   npm install
-   npm start
-   ```
-   The API runs at **http://localhost:4000**. Keep this terminal open while you work.
-3. Build your frontend inside the **`client/`** folder.
-4. **Do not modify anything inside `server/`.**
+**Phase 1 — Foundation (complete)**
+- Polished **dark "control room"** design system (typography, spacing, colour tokens).
+- Responsive dashboard layout: header, city-wide summary, district grid, event log.
+- Reusable, modular component architecture (container + presentational split).
+- Fully wired **API client + Vite proxy** to the backend.
 
-### Rules
+**Phase 2 — Mandatory core (complete)**
+- **Live polling** of `/api/city` every 2 seconds, with cleanup on unmount.
+- **All four districts** (Residential, Commercial, Industrial, Green Zone) with traffic, power, pollution, power status and active events.
+- **Level colours**: green (0–39) / yellow (40–69) / red (70–100), applied from real values.
+- **Power-off styling**: districts with `powerOn: false` render dark, dashed and dimmed.
+- **City summary**: averages + happiness, updating automatically.
+- **Three district actions**: `add_bus`, `plant_trees`, `toggle_power` via `POST /api/districts/:id/action`.
+- **Action feedback**: buttons disabled while in flight, success messages shown, district flashes on success, city refreshed, server errors displayed, plant-trees-without-power restricted.
+- **Active events**: `TRAFFIC_JAM` / `POWER_OUTAGE` badges with live elapsed duration.
+- **Event log**: `GET /api/events?since=` delta polling, newest first, deduplicated, typed by `ACTION`/`EVENT`/`RESOLVED`.
+- **Loading & connection handling**: first-load skeleton, connection-lost banner, last-known-data retention, automatic retry and recovery.
 
-- React or Next.js is preferred, but you may use plain HTML, CSS, and JavaScript or any other framework. Chart libraries (Chart.js, Recharts, etc.) are allowed.
-- Tip: keep the API URL in one variable, e.g. `const API = "http://localhost:4000"`.
-- To test connection loss, stop the server (Ctrl+C) while your app is running, then start it again.
-- To test how your app handles errors, run `npm run start:chaos` instead of `npm start`. About 10% of requests will then fail with a `500` error.
+**Optional / bonus (planned, after mandatory core)**
+- Happiness / pollution history chart (`/api/city/history`).
+- District filtering & sorting.
+- District detail panel.
+- Animated / illustrated city map.
+- Mobile-friendly responsive layout.
 
-### Submission
+---
 
-Submit one link to your own public GitHub repository containing the following.
+## 🧱 Technology stack
 
-- **Source code:** Your complete project, with your frontend inside the `client` folder.
-- **README.md:** Setup instructions, your features, and screenshots. You can replace this README.
-- **AI_USE.md:** If you used AI tools, describe where and how you used them.
+| Layer | Choice |
+|---|---|
+| Framework | React 18 |
+| Build tool / dev server | Vite 5 |
+| Language | JavaScript (ES modules) |
+| Styling | Plain CSS with custom properties (design system) |
+| Backend | Provided Node.js `http` server (zero dependencies) |
 
-## API Reference
+No UI or chart libraries are used yet, keeping the dependency footprint minimal.
 
-Base URL: `http://localhost:4000`. All responses are JSON. Errors always look like `{ "error": "message" }`.
+---
+
+## 🚀 Setup & run
+
+### Prerequisites
+- **Node.js 18+** (developed on Node 22).
+
+### 1. Start the backend (required)
+The API must be running for the frontend to fetch data.
+```bash
+cd server
+npm install
+npm start
+```
+The API runs at **http://localhost:4000**. Keep this terminal open.
+
+> Tip: run `npm run start:chaos` instead to make ~10% of requests fail with a
+> `500` — useful for testing error handling and recovery.
+
+### 2. Start the frontend
+```bash
+cd client
+npm install
+npm run dev
+```
+Open the URL it prints (default **http://localhost:5173**). The Vite dev server
+proxies `/api/*` to `http://localhost:4000`, so the app reaches the backend with
+no CORS configuration.
+
+### 3. (Optional) Production build
+```bash
+cd client
+npm run build      # outputs to client/dist
+npm run preview    # serve the production build
+```
+
+---
+
+## 🗂️ Project structure
+
+```
+living-city-starter/
+├── README.md               # this file
+├── LEARNING_GUIDE.md       # progressive learning documentation
+├── AI_USE.md               # AI assistance transparency
+├── server/                 # provided backend — DO NOT MODIFY
+│   ├── index.js
+│   └── package.json
+└── client/                 # our frontend
+    ├── index.html
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── main.jsx        # React entry
+        ├── App.jsx         # root container / layout (state, polling, actions)
+        ├── api.js          # all backend calls
+        ├── hooks/
+        │   └── useNow.js   # ticks every second (live event durations)
+        ├── utils/
+        │   └── levels.js   # 0-39 / 40-69 / 70-100 colour rule
+        └── components/
+            ├── Header.jsx          # brand bar + connection status
+            ├── ConnectionBanner.jsx # connection-lost banner
+            ├── SummaryPanel.jsx    # city-wide stats (avgs + happiness)
+            ├── HistoryChart.jsx    # SVG trend chart (bonus)
+            ├── DistrictGrid.jsx    # 2×2 grid of district cards
+            ├── DistrictCard.jsx    # one district: badges, metrics, actions
+            ├── Metric.jsx          # one colour-coded bar
+            └── EventLog.jsx        # event list, newest first
+    └── index.css        # design system
+```
+
+---
+
+## 🖼️ Screenshots
+
+Start both the backend and frontend (see Setup above), then open the dashboard
+at **http://localhost:5173** and capture:
+
+1. **Dashboard overview** — the full dashboard with summary cards, the history
+   chart, the four district cards, and the event log.
+2. **District action** — click a district action button (e.g. *Add Bus*) and
+   capture the success feedback and the district highlight.
+3. **Connection-lost state** — stop the backend (`Ctrl+C` in the server
+   terminal) while the app is running, and capture the red connection-lost
+   banner with the last known data still visible. Restart the server to confirm
+   the banner clears automatically.
+
+> Tip: on macOS use `Cmd+Shift+4`; on Windows/Linux use the Snipping Tool or
+> `Alt+PrintScreen`. Paste the images into this section before submitting.
+
+---
+
+## 📡 API reference (provided backend)
+
+Base URL: `http://localhost:4000`. All responses are JSON. Errors always look
+like `{ "error": "message" }`.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -117,24 +231,27 @@ const result = await res.json(); // { ok, message } or { error }
 
 ---
 
-## Core Requirements
+## 🧭 Design decisions
 
-1. **City view:** show the 4 districts as cards or a simple grid map, polling `/api/city` every 2 seconds. Each district shows its traffic, power and pollution.
-2. **Level colors:** 0–39 is low (green), 40–69 is medium (yellow) and 70–100 is high (red).
-3. **Power off:** a district with `powerOn: false` should look clearly dark or disabled.
-4. **City summary:** show the averages and the happiness score clearly.
-5. **Actions:** each district has buttons for the 3 actions. After an action succeeds, briefly highlight that district.
-6. **Event alerts:** when a district has an `activeEvent`, mark it clearly on that district's card and show an alert. Show how long the event has been active, using `startedAt`.
-7. **Event log:** newest first, with timestamps, styled differently by type.
-8. **Request handling:** show a loading state on first load, disable buttons while a request is in progress, and show the server's success or error messages.
-9. **Connection handling:** if the server is unreachable, show a "Connection lost" banner, keep the last known data on screen and retry automatically. Remove the banner once the connection is back.
+- **Dark theme**: a monitoring dashboard is read continuously; a dark background
+  reduces glare, makes status colours and data bars pop, and lets "power off"
+  districts read naturally as dimmed.
+- **Centralised API client** (`api.js`): one place owns networking so components
+  stay pure and the base URL lives in a single spot.
+- **Centralised colour rule** (`utils/levels.js`): the green/yellow/red mapping
+  exists once, never scattered across components.
+- **Container / presentational split**: layout and visuals are decoupled from data
+  fetching, so live API wiring lands without rewriting components.
 
-## Bonus
+---
 
-- Line chart of happiness or pollution over time, using `/api/city/history`
-- Filter or sort districts, e.g. to show only districts with active events
-- Click a district to see a detail panel
-- An illustrated or animated map instead of plain cards
-- A responsive or mobile layout
+## 📄 Documentation
+
+- **`LEARNING_GUIDE.md`** — progressive concepts, architecture, code walkthroughs,
+  interview Q&A, and a learning-status tracker.
+- **`AI_USE.md`** — transparent record of AI assistance and the areas you should
+  understand independently.
+
+---
 
 Good luck! 🏙️
